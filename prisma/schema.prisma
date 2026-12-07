@@ -1,0 +1,349 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  STAFF
+  CUSTOMER
+}
+
+enum OrderChannel {
+  ONLINE
+  POS
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  COD
+  SSLCOMMERZ
+  CASH
+  CARD
+  MOBILE_BANKING
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum PurchaseStatus {
+  ORDERED
+  RECEIVED
+  CANCELLED
+}
+
+enum ExpenseCategory {
+  RENT
+  UTILITIES
+  PACKAGING
+  MARKETING
+  SALARIES
+  MAINTENANCE
+  OTHER
+}
+
+enum ContactStatus {
+  NEW
+  READ
+  REPLIED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  address      String?
+  role         Role     @default(CUSTOMER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  customerOrders   Order[]           @relation("CustomerOrders")
+  staffOrders      Order[]           @relation("StaffOrders")
+  purchases        PurchaseOrder[]
+  expenses         Expense[]
+  stockAdjustments StockAdjustment[]
+  activityLogs     ActivityLog[]
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  parentId    String?
+  parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryHierarchy")
+  books       Book[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([parentId])
+}
+
+model Book {
+  id            String   @id @default(cuid())
+  title         String
+  slug          String   @unique
+  isbn          String   @unique
+  author        String
+  publisher     String
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  price         Decimal  @db.Decimal(12, 2)
+  discountPrice Decimal? @db.Decimal(12, 2)
+  description   String   @db.Text
+  coverImage    String?
+  isFeatured    Boolean  @default(false)
+  isBestseller  Boolean  @default(false)
+  isArchived    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  batches          StockBatch[]
+  stockAdjustments StockAdjustment[]
+  purchaseItems    PurchaseItem[]
+  orderItems       OrderItem[]
+
+  @@index([categoryId])
+  @@index([isArchived])
+  @@index([isFeatured])
+  @@index([isBestseller])
+}
+
+model StockBatch {
+  id           String   @id @default(cuid())
+  bookId       String
+  book         Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  batchNumber  String
+  costPrice    Decimal  @db.Decimal(12, 2)
+  sellingPrice Decimal  @db.Decimal(12, 2)
+  initialQty   Int
+  remainingQty Int
+  receivedDate DateTime @default(now())
+  supplierName String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  adjustments StockAdjustment[]
+  orderItems  OrderItem[]
+
+  @@unique([bookId, batchNumber])
+  @@index([bookId])
+  @@index([remainingQty])
+}
+
+model StockAdjustment {
+  id             String     @id @default(cuid())
+  batchId        String
+  batch          StockBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  bookId         String
+  book           Book       @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  quantityChange Int
+  reason         String
+  notes          String?
+  createdAt      DateTime   @default(now())
+
+  @@index([batchId])
+  @@index([bookId])
+  @@index([createdAt])
+}
+
+model PurchaseOrder {
+  id              String         @id @default(cuid())
+  poNumber        String         @unique
+  supplierName    String
+  supplierContact String?
+  status          PurchaseStatus @default(RECEIVED)
+  totalCost       Decimal        @db.Decimal(12, 2)
+  notes           String?
+  receivedAt      DateTime?
+  createdById     String?
+  createdBy       User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  items           PurchaseItem[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PurchaseItem {
+  id              String        @id @default(cuid())
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  bookId          String
+  book            Book          @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  batchNumber     String
+  quantity        Int
+  unitCost        Decimal       @db.Decimal(12, 2)
+  sellingPrice    Decimal       @db.Decimal(12, 2)
+
+  @@index([purchaseOrderId])
+  @@index([bookId])
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  orderNumber     String        @unique
+  channel         OrderChannel  @default(ONLINE)
+  status          OrderStatus   @default(PENDING)
+  paymentMethod   PaymentMethod
+  paymentStatus   PaymentStatus @default(PENDING)
+  subtotal        Decimal       @db.Decimal(12, 2)
+  discount        Decimal       @default(0) @db.Decimal(12, 2)
+  tax             Decimal       @default(0) @db.Decimal(12, 2)
+  shippingCost    Decimal       @default(0) @db.Decimal(12, 2)
+  total           Decimal       @db.Decimal(12, 2)
+  customerId      String?
+  customer        User?         @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: SetNull)
+  customerName    String
+  customerEmail   String?
+  customerPhone   String?
+  shippingAddress String?
+  shippingCity    String?
+  notes           String?
+  transactionId   String?       @unique
+  sslValId        String?
+  staffId         String?
+  staff           User?         @relation("StaffOrders", fields: [staffId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([channel])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([customerId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id            String      @id @default(cuid())
+  orderId       String
+  order         Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  bookId        String
+  book          Book        @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  batchId       String?
+  batch         StockBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  titleSnapshot String
+  isbnSnapshot  String
+  quantity      Int
+  unitPrice     Decimal     @db.Decimal(12, 2)
+  unitCost      Decimal     @default(0) @db.Decimal(12, 2)
+  totalPrice    Decimal     @db.Decimal(12, 2)
+
+  @@index([orderId])
+  @@index([bookId])
+}
+
+model Expense {
+  id           String          @id @default(cuid())
+  title        String
+  category     ExpenseCategory
+  amount       Decimal         @db.Decimal(12, 2)
+  date         DateTime
+  vendor       String?
+  reference    String?
+  notes        String?
+  recordedById String?
+  recordedBy   User?           @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([category])
+  @@index([date])
+}
+
+model StoreSetting {
+  id              String   @id @default("default")
+  storeName       String   @default("Folio & Spine Bookshop")
+  tagline         String   @default("Curated Literary Editions & Independent Bookshop")
+  email           String   @default("hello@folioandspine.com")
+  phone           String   @default("+880 1711-000000")
+  address         String   @default("House 42, Road 11, Banani, Dhaka 1213, Bangladesh")
+  currency        String   @default("BDT")
+  currencySymbol  String   @default("৳")
+  taxRate         Decimal  @default(5.00) @db.Decimal(5, 2)
+  shippingCharge  Decimal  @default(80.00) @db.Decimal(10, 2)
+  freeShippingMin Decimal  @default(2000.00) @db.Decimal(10, 2)
+  sslStoreId      String   @default("testbox")
+  sslStorePasswd  String   @default("qwerty")
+  sslIsLive       Boolean  @default(false)
+  heroTitle       String   @default("Books chosen for permanence, read for clarity.")
+  heroSubtitle    String   @default("An independent Dhaka bookshop curating literary fiction, history, essays, design monographs, and enduring translated editions.")
+  featuredBookIds String[] @default([])
+  updatedAt       DateTime @updatedAt
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action      String
+  entityType  String
+  entityId    String?
+  description String
+  metadata    Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([entityType])
+  @@index([createdAt])
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String   @db.Text
+  coverImage  String?
+  authorName  String
+  category    String
+  published   Boolean  @default(true)
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published])
+  @@index([publishedAt])
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String        @db.Text
+  status    ContactStatus @default(NEW)
+  createdAt DateTime      @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+}
