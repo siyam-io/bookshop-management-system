@@ -2,6 +2,10 @@
 
 A full-stack **Book Shop Storefront & Bookstore ERP** built with **Next.js (App Router, TypeScript)**, **PostgreSQL**, **Prisma ORM**, **Tailwind CSS**, **Zod**, and **Zustand**. Designed with an editorial aesthetic, full Light & Dark Mode support, custom JWT authentication with RBAC, FIFO batch-level inventory tracking, counter POS billing, and Bangladesh payment support (Cash on Delivery + SSLCommerz).
 
+- **Live Production Demo:** https://bookshop-management-system-xi.vercel.app
+- **Admin Login (Quick Role Access):** https://bookshop-management-system-xi.vercel.app/login
+- **Health Check:** https://bookshop-management-system-xi.vercel.app/api/health
+
 ---
 
 ## Key Features
