@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { OrderStatus, PaymentStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { deductBookStockFIFO } from "@/services/inventory";
+import { getAppUrl } from "@/lib/utils";
 
 async function extractParams(request: NextRequest) {
   const url = new URL(request.url);
@@ -22,7 +23,7 @@ async function extractParams(request: NextRequest) {
 
 async function handleSuccess(request: NextRequest) {
   const { tranId, valId } = await extractParams(request);
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
+  const appUrl = getAppUrl(new URL(request.url).origin);
 
   if (!tranId) {
     return NextResponse.redirect(`${appUrl}/checkout/confirmation?status=failed`);

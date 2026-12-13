@@ -83,3 +83,19 @@ export function csvEscape(value: unknown): string {
   }
   return str;
 }
+
+export function getAppUrl(fallbackOrigin?: string | null): string {
+  if (process.env.NEXT_PUBLIC_APP_URL) {
+    return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  if (fallbackOrigin) {
+    return fallbackOrigin.replace(/\/$/, "");
+  }
+  return "http://localhost:3000";
+}

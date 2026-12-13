@@ -126,6 +126,8 @@ You can also switch between these roles directly from `/login` using the **Quick
    npx prisma db push
    npm run db:seed
    ```
+6. **Verify Deployment**:
+   Visit `https://your-bookshop.vercel.app/api/health` to confirm `{"status":"ok","database":"connected"}`.
 
 ---
 

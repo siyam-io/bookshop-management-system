@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { OrderStatus, PaymentStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getAppUrl } from "@/lib/utils";
 
 async function handleFail(request: NextRequest) {
   const url = new URL(request.url);
@@ -14,7 +15,7 @@ async function handleFail(request: NextRequest) {
     }
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || url.origin;
+  const appUrl = getAppUrl(url.origin);
   let orderNumber = "";
 
   if (tranId) {

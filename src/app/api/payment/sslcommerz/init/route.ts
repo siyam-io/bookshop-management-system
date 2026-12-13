@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { apiError, apiSuccess, handleApiError } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth";
 import { checkoutOrderSchema } from "@/validators/schemas";
-import { generateOrderNumber, toNumber } from "@/lib/utils";
+import { generateOrderNumber, getAppUrl, toNumber } from "@/lib/utils";
 
 export async function POST(request: NextRequest) {
   try {
@@ -94,10 +94,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    const appUrl =
-      process.env.NEXT_PUBLIC_APP_URL ||
-      request.headers.get("origin") ||
-      "http://localhost:3000";
+    const appUrl = getAppUrl(request.headers.get("origin") || new URL(request.url).origin);
 
     const sslEndpoint = isLive
       ? "https://securepay.sslcommerz.com/gwprocess/v4/api.php"
