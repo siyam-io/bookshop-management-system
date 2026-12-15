@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { toast } from "@/store/toast";
 
 interface CategoryOption {
@@ -51,22 +52,6 @@ export default function AddBookPage() {
         }
       });
   }, []);
-
-  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 1024 * 1024 * 2) {
-      toast("Cover image must be under 2MB.", "error");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setForm((prev) => ({ ...prev, coverImage: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -220,33 +205,12 @@ export default function AddBookPage() {
             <CardHeader>
               <CardTitle>Cover Image</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <Input
-                label="Image URL"
+            <CardContent>
+              <ImageDropzone
                 value={form.coverImage}
-                onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-                placeholder="https://..."
+                onChange={(url) => setForm((prev) => ({ ...prev, coverImage: url }))}
+                folder="folio-bookshop/books"
               />
-              <div>
-                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#4A453F] dark:text-[#A8A39B]">
-                  Or Upload Local Image
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileUpload}
-                  className="block w-full text-xs text-[#78716A] file:mr-3 file:rounded-md file:border file:border-[#D8D1C5] file:bg-[#FAF8F5] file:px-3 file:py-1.5 file:text-xs file:font-medium dark:file:border-[#2E3238] dark:file:bg-[#23262A] dark:file:text-[#F1EFEA]"
-                />
-              </div>
-              {form.coverImage && (
-                <div className="mt-2 overflow-hidden rounded-md border border-[#E5DFD5] bg-[#FAF8F5] dark:border-[#2E3238] dark:bg-[#141517]">
-                  <img
-                    src={form.coverImage}
-                    alt="Cover preview"
-                    className="mx-auto h-48 object-contain"
-                  />
-                </div>
-              )}
             </CardContent>
           </Card>
 

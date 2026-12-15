@@ -83,6 +83,11 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 SSLCOMMERZ_STORE_ID="testbox"
 SSLCOMMERZ_STORE_PASSWD="qwerty"
 SSLCOMMERZ_IS_LIVE="false"
+
+# Cloudinary Image Storage (Drag & Drop Uploads)
+CLOUDINARY_CLOUD_NAME="your_cloud_name"
+CLOUDINARY_API_KEY="your_api_key"
+CLOUDINARY_API_SECRET="your_api_secret"
 ```
 
 ### 3. Push Schema & Seed Database

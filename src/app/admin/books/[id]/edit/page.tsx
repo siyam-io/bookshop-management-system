@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/store/toast";
 
@@ -228,21 +229,12 @@ export default function EditBookPage() {
             <CardHeader>
               <CardTitle>Cover Image</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <Input
-                label="Cover Image URL"
+            <CardContent>
+              <ImageDropzone
                 value={form.coverImage}
-                onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
+                onChange={(url) => setForm((prev) => ({ ...prev, coverImage: url }))}
+                folder="folio-bookshop/books"
               />
-              {form.coverImage && (
-                <div className="overflow-hidden rounded-md border border-[#E5DFD5] bg-[#FAF8F5] dark:border-[#2E3238] dark:bg-[#141517]">
-                  <img
-                    src={form.coverImage}
-                    alt={form.title}
-                    className="mx-auto h-52 object-contain"
-                  />
-                </div>
-              )}
             </CardContent>
           </Card>
 
