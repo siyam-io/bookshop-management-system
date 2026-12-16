@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Newsreader, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { getAppUrl } from "@/lib/utils";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -21,13 +22,31 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF8F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#141517" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(getAppUrl()),
   title: {
     default: "Folio & Spine — Independent Bookshop & Bookstore ERP",
     template: "%s | Folio & Spine",
   },
   description:
-    "Curated literary editions, independent bookshop storefront, and integrated bookstore retail operations.",
+    "Curated literary editions, independent Dhaka bookshop storefront, and nationwide book delivery across Bangladesh.",
+  openGraph: {
+    type: "website",
+    siteName: "Folio & Spine",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Plus } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { formatBDT } from "@/lib/utils";
@@ -20,7 +21,13 @@ export interface BookCardData {
   totalStock: number;
 }
 
-export function BookCard({ book }: { book: BookCardData }) {
+export function BookCard({
+  book,
+  priority = false,
+}: {
+  book: BookCardData;
+  priority?: boolean;
+}) {
   const addItem = useCartStore((s) => s.addItem);
   const outOfStock = book.totalStock <= 0;
 
@@ -47,13 +54,18 @@ export function BookCard({ book }: { book: BookCardData }) {
         className="relative aspect-[3/4] w-full overflow-hidden bg-[#F2EDE4] dark:bg-[#23262A]"
       >
         {book.coverImage ? (
-          <img
+          <Image
             src={book.coverImage}
-            alt={book.title}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            alt={`${book.title} by ${book.author} — book cover`}
+            fill
+            priority={priority}
+            fetchPriority={priority ? "high" : undefined}
+            loading={priority ? "eager" : "lazy"}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full items-center justify-center p-6 text-center font-serif text-lg text-[#78716A]">
+          <div className="flex h-full items-center justify-center p-6 text-center font-serif text-lg text-[#5C564E] dark:text-[#A6A199]">
             {book.title}
           </div>
         )}
@@ -66,7 +78,7 @@ export function BookCard({ book }: { book: BookCardData }) {
 
       <div className="flex flex-1 flex-col p-4">
         {book.categoryName && (
-          <p className="text-[10px] font-medium uppercase tracking-widest text-[#8C3B2B] dark:text-[#C86B56]">
+          <p className="text-[11px] font-medium uppercase tracking-widest text-[#8C3B2B] dark:text-[#D97A66]">
             {book.categoryName}
           </p>
         )}
@@ -75,17 +87,17 @@ export function BookCard({ book }: { book: BookCardData }) {
             {book.title}
           </h3>
         </Link>
-        <p className="mt-0.5 truncate text-xs text-[#78716A] dark:text-[#9B968E]">
+        <p className="mt-0.5 truncate text-xs text-[#5C564E] dark:text-[#A6A199]">
           {book.author}
         </p>
 
-        <div className="mt-auto flex items-center justify-between border-t border-[#EDE8DF] pt-3.5 mt-4 dark:border-[#262A30]">
+        <div className="mt-auto flex items-center justify-between border-t border-[#EDE8DF] pt-3.5 dark:border-[#262A30]">
           <div className="font-mono tabular-nums">
             <span className="text-sm font-semibold text-[#181614] dark:text-[#F1EFEA]">
               {formatBDT(book.effectivePrice)}
             </span>
             {book.discountPrice && (
-              <span className="ml-1.5 text-xs text-[#78716A] line-through">
+              <span className="ml-1.5 text-xs text-[#5C564E] line-through dark:text-[#A6A199]">
                 {formatBDT(book.price)}
               </span>
             )}
@@ -95,9 +107,10 @@ export function BookCard({ book }: { book: BookCardData }) {
             type="button"
             disabled={outOfStock}
             onClick={handleQuickAdd}
+            aria-label={`Add ${book.title} to reading bag`}
             className="inline-flex items-center gap-1 rounded border border-[#D8D1C5] px-2.5 py-1 text-xs font-medium text-[#181614] transition-colors hover:border-[#181614] hover:bg-[#181614] hover:text-[#FAF8F5] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#2E3238] dark:text-[#F1EFEA] dark:hover:border-[#F1EFEA] dark:hover:bg-[#F1EFEA] dark:hover:text-[#141517]"
           >
-            <Plus className="h-3 w-3" strokeWidth={2} />
+            <Plus className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
             Add
           </button>
         </div>

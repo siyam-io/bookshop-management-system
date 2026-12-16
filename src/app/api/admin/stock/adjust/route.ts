@@ -4,6 +4,7 @@ import { apiError, apiSuccess, handleApiError } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
 import { stockAdjustSchema } from "@/validators/schemas";
 import { logActivity } from "@/lib/activity";
+import { CACHE_TAGS, invalidateCache } from "@/lib/cache";
 
 export async function POST(request: NextRequest) {
   try {
@@ -55,6 +56,7 @@ export async function POST(request: NextRequest) {
       } (${data.reason}).`,
     });
 
+    invalidateCache(CACHE_TAGS.books);
     return apiSuccess(result, 201);
   } catch (error) {
     return handleApiError(error);

@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { orderUpdateSchema } from "@/validators/schemas";
 import { restoreBookStock } from "@/services/inventory";
 import { logActivity } from "@/lib/activity";
+import { CACHE_TAGS, invalidateCache } from "@/lib/cache";
 
 export async function PATCH(
   request: NextRequest,
@@ -48,6 +49,7 @@ export async function PATCH(
       description: `Updated order ${updated.orderNumber} -> status: ${updated.status}, payment: ${updated.paymentStatus}.`,
     });
 
+    invalidateCache(CACHE_TAGS.books);
     return apiSuccess(updated);
   } catch (error) {
     return handleApiError(error);

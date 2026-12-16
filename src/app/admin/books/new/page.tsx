@@ -34,6 +34,8 @@ export default function AddBookPage() {
     discountPrice: "",
     description: "",
     coverImage: "",
+    metaTitle: "",
+    metaDescription: "",
     isFeatured: false,
     isBestseller: false,
     initialStock: "10",
@@ -176,6 +178,25 @@ export default function AddBookPage() {
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="Write a concise literary summary, edition notes, and binding details."
             />
+
+            <div className="space-y-3 border-t border-[#EDE8DF] pt-4 dark:border-[#262A30]">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#78716A]">
+                Search Engine Metadata (Optional — auto-falls back to title &amp; description)
+              </p>
+              <Input
+                label="Meta Title"
+                value={form.metaTitle}
+                onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
+                placeholder="Custom SEO title (max 60–70 chars)"
+              />
+              <Textarea
+                label="Meta Description"
+                rows={2}
+                value={form.metaDescription}
+                onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
+                placeholder="Custom search snippet (max 155 chars)"
+              />
+            </div>
 
             <div className="flex flex-wrap gap-6 pt-1">
               <label className="flex items-center gap-2 text-sm text-[#4A453F] dark:text-[#C5C0B8]">

@@ -37,6 +37,8 @@ export default function EditBookPage() {
     discountPrice: "",
     description: "",
     coverImage: "",
+    metaTitle: "",
+    metaDescription: "",
     isFeatured: false,
     isBestseller: false,
     isArchived: false,
@@ -62,6 +64,8 @@ export default function EditBookPage() {
             discountPrice: b.discountPrice !== null ? String(b.discountPrice) : "",
             description: b.description,
             coverImage: b.coverImage || "",
+            metaTitle: b.metaTitle || "",
+            metaDescription: b.metaDescription || "",
             isFeatured: b.isFeatured,
             isBestseller: b.isBestseller,
             isArchived: b.isArchived,
@@ -194,6 +198,25 @@ export default function EditBookPage() {
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
             />
+
+            <div className="space-y-3 border-t border-[#EDE8DF] pt-4 dark:border-[#262A30]">
+              <p className="text-xs font-medium uppercase tracking-wider text-[#78716A]">
+                Search Engine Metadata (Optional)
+              </p>
+              <Input
+                label="Meta Title"
+                value={form.metaTitle}
+                onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
+                placeholder="Defaults to Book Title & Author"
+              />
+              <Textarea
+                label="Meta Description"
+                rows={2}
+                value={form.metaDescription}
+                onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
+                placeholder="Defaults to Editorial Description"
+              />
+            </div>
 
             <div className="flex flex-wrap gap-6 pt-1">
               <label className="flex items-center gap-2 text-sm text-[#4A453F] dark:text-[#C5C0B8]">

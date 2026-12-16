@@ -47,14 +47,18 @@ export function AddToCartButton({ book }: AddToCartProps) {
       <div className="flex items-center rounded-md border border-[#D8D1C5] bg-white dark:border-[#2E3238] dark:bg-[#1B1D20]">
         <button
           type="button"
+          aria-label="Decrease quantity"
           onClick={() => setQty((q) => Math.max(1, q - 1))}
           className="px-3 py-2 text-sm text-[#4A453F] hover:text-[#181614] dark:text-[#A8A39B] dark:hover:text-[#F1EFEA]"
         >
           −
         </button>
-        <span className="w-10 text-center font-mono text-sm tabular-nums">{qty}</span>
+        <span aria-live="polite" className="w-10 text-center font-mono text-sm tabular-nums">
+          {qty}
+        </span>
         <button
           type="button"
+          aria-label="Increase quantity"
           onClick={() => setQty((q) => Math.min(book.totalStock || 1, q + 1))}
           className="px-3 py-2 text-sm text-[#4A453F] hover:text-[#181614] dark:text-[#A8A39B] dark:hover:text-[#F1EFEA]"
         >

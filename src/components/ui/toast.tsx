@@ -10,7 +10,12 @@ export function ToastViewport() {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="no-print fixed bottom-4 right-4 z-[60] flex w-full max-w-sm flex-col gap-2">
+    <div
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      className="no-print fixed bottom-4 right-4 z-[60] flex w-full max-w-sm flex-col gap-2"
+    >
       {toasts.map((item) => (
         <div
           key={item.id}

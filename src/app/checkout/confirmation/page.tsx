@@ -1,10 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 import { StoreShell } from "@/components/features/store-shell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { buildMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Order Confirmation",
+  path: "/checkout/confirmation",
+  noIndex: true,
+});
 
 export default async function CheckoutConfirmationPage({
   searchParams,

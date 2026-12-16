@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { categorySchema } from "@/validators/schemas";
 import { slugify } from "@/lib/utils";
 import { logActivity } from "@/lib/activity";
+import { CACHE_TAGS, invalidateCache } from "@/lib/cache";
 
 export async function PATCH(
   request: NextRequest,
@@ -26,6 +27,8 @@ export async function PATCH(
         name: data.name.trim(),
         slug: data.slug?.trim() ? slugify(data.slug) : slugify(data.name),
         description: data.description?.trim() || null,
+        metaTitle: data.metaTitle?.trim() || null,
+        metaDescription: data.metaDescription?.trim() || null,
         parentId: data.parentId || null,
       },
     });
@@ -38,6 +41,7 @@ export async function PATCH(
       description: `Updated category "${updated.name}".`,
     });
 
+    invalidateCache(CACHE_TAGS.categories);
     return apiSuccess(updated);
   } catch (error) {
     return handleApiError(error);
@@ -72,6 +76,7 @@ export async function DELETE(
       description: `Deleted category "${existing.name}".`,
     });
 
+    invalidateCache(CACHE_TAGS.categories);
     return apiSuccess({ deleted: true });
   } catch (error) {
     return handleApiError(error);

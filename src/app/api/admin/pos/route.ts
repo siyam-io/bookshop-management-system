@@ -7,6 +7,7 @@ import { posSaleSchema } from "@/validators/schemas";
 import { deductBookStockFIFO } from "@/services/inventory";
 import { generateOrderNumber, toNumber } from "@/lib/utils";
 import { logActivity } from "@/lib/activity";
+import { CACHE_TAGS, invalidateCache } from "@/lib/cache";
 
 export async function POST(request: NextRequest) {
   try {
@@ -99,6 +100,7 @@ export async function POST(request: NextRequest) {
       description: `Completed POS sale ${order.orderNumber} for ${order.customerName} (${order.paymentMethod}).`,
     });
 
+    invalidateCache(CACHE_TAGS.books);
     return apiSuccess(
       {
         ...order,

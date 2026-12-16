@@ -17,6 +17,8 @@ interface CategoryRow {
   name: string;
   slug: string;
   description: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
   parentId: string | null;
   parent: { id: string; name: string } | null;
   _count: { books: number; children: number };
@@ -33,6 +35,8 @@ export default function CategoriesPage() {
   const [slug, setSlug] = React.useState("");
   const [parentId, setParentId] = React.useState("");
   const [description, setDescription] = React.useState("");
+  const [metaTitle, setMetaTitle] = React.useState("");
+  const [metaDescription, setMetaDescription] = React.useState("");
 
   const loadCategories = React.useCallback(async () => {
     setLoading(true);
@@ -55,6 +59,8 @@ export default function CategoriesPage() {
     setSlug("");
     setParentId("");
     setDescription("");
+    setMetaTitle("");
+    setMetaDescription("");
     setModalOpen(true);
   }
 
@@ -64,6 +70,8 @@ export default function CategoriesPage() {
     setSlug(row.slug);
     setParentId(row.parentId || "");
     setDescription(row.description || "");
+    setMetaTitle(row.metaTitle || "");
+    setMetaDescription(row.metaDescription || "");
     setModalOpen(true);
   }
 
@@ -84,6 +92,8 @@ export default function CategoriesPage() {
           slug,
           parentId: parentId || null,
           description,
+          metaTitle,
+          metaDescription,
         }),
       });
       const json = await res.json();
@@ -233,6 +243,19 @@ export default function CategoriesPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Brief editorial note about this section."
+          />
+          <Input
+            label="SEO Meta Title (Optional)"
+            value={metaTitle}
+            onChange={(e) => setMetaTitle(e.target.value)}
+            placeholder="Defaults to category name"
+          />
+          <Textarea
+            label="SEO Meta Description (Optional)"
+            rows={2}
+            value={metaDescription}
+            onChange={(e) => setMetaDescription(e.target.value)}
+            placeholder="Defaults to category description"
           />
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>

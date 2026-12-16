@@ -43,7 +43,7 @@ export function StoreHeader({ user }: { user: SessionUser | null }) {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-6 md:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
             {LINKS.map((link) => {
               const active =
                 link.href === "/"
@@ -53,6 +53,7 @@ export function StoreHeader({ user }: { user: SessionUser | null }) {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
                     "text-sm transition-colors",
                     active
@@ -102,7 +103,9 @@ export function StoreHeader({ user }: { user: SessionUser | null }) {
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E5DFD5] md:hidden dark:border-[#2E3238]"
-            aria-label="Toggle menu"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" strokeWidth={1.75} />
@@ -114,7 +117,11 @@ export function StoreHeader({ user }: { user: SessionUser | null }) {
       </div>
 
       {mobileOpen && (
-        <nav className="border-t border-[#E5DFD5] bg-[#FAF8F5] px-4 py-3 md:hidden dark:border-[#262A30] dark:bg-[#141517]">
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile navigation"
+          className="border-t border-[#E5DFD5] bg-[#FAF8F5] px-4 py-3 md:hidden dark:border-[#262A30] dark:bg-[#141517]"
+        >
           <ul className="space-y-1">
             {LINKS.map((link) => (
               <li key={link.href}>

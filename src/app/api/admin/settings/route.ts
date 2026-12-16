@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { settingsUpdateSchema, storefrontUpdateSchema } from "@/validators/schemas";
 import { toNumber } from "@/lib/utils";
 import { logActivity } from "@/lib/activity";
+import { CACHE_TAGS, invalidateCache } from "@/lib/cache";
 
 async function ensureSettings() {
   return prisma.storeSetting.upsert({
@@ -59,6 +60,7 @@ export async function PATCH(request: NextRequest) {
         description: `Updated storefront hero copy and ${data.featuredBookIds.length} featured books.`,
       });
 
+      invalidateCache(CACHE_TAGS.settings);
       return apiSuccess(updated);
     }
 
@@ -106,6 +108,7 @@ export async function PATCH(request: NextRequest) {
       description: `Updated store configuration (${updated.storeName}, tax ${data.taxRate}%, shipping ${data.shippingCharge}).`,
     });
 
+    invalidateCache(CACHE_TAGS.settings);
     return apiSuccess({
       ...updated,
       taxRate: toNumber(updated.taxRate),

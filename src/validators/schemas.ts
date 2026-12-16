@@ -17,6 +17,8 @@ export const categorySchema = z.object({
   name: z.string().min(2, "Category name is required.").max(80),
   slug: z.string().min(2).max(100).optional().or(z.literal("")),
   description: z.string().max(300).optional().or(z.literal("")),
+  metaTitle: z.string().max(120).optional().or(z.literal("")),
+  metaDescription: z.string().max(240).optional().or(z.literal("")),
   parentId: z.string().nullable().optional(),
 });
 
@@ -31,6 +33,8 @@ export const bookCreateSchema = z.object({
   discountPrice: z.union([z.coerce.number().positive(), z.literal(""), z.null()]).optional(),
   description: z.string().min(10, "Provide a meaningful description (at least 10 characters)."),
   coverImage: z.string().optional().or(z.literal("")),
+  metaTitle: z.string().max(120).optional().or(z.literal("")),
+  metaDescription: z.string().max(240).optional().or(z.literal("")),
   isFeatured: z.boolean().optional().default(false),
   isBestseller: z.boolean().optional().default(false),
   initialStock: z.coerce.number().int().min(0).optional().default(0),
@@ -50,6 +54,8 @@ export const bookUpdateSchema = z.object({
   discountPrice: z.union([z.coerce.number().positive(), z.literal(""), z.null()]).optional(),
   description: z.string().min(10).optional(),
   coverImage: z.string().nullable().optional(),
+  metaTitle: z.string().max(120).nullable().optional(),
+  metaDescription: z.string().max(240).nullable().optional(),
   isFeatured: z.boolean().optional(),
   isBestseller: z.boolean().optional(),
   isArchived: z.boolean().optional(),

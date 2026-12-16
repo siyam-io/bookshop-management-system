@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { bookCreateSchema } from "@/validators/schemas";
 import { generateBatchNumber, slugify, toNumber } from "@/lib/utils";
 import { logActivity } from "@/lib/activity";
+import { CACHE_TAGS, invalidateCache } from "@/lib/cache";
 
 export async function GET(request: NextRequest) {
   try {
@@ -137,6 +138,8 @@ export async function POST(request: NextRequest) {
           discountPrice,
           description: data.description.trim(),
           coverImage: data.coverImage?.trim() || null,
+          metaTitle: data.metaTitle?.trim() || null,
+          metaDescription: data.metaDescription?.trim() || null,
           isFeatured: data.isFeatured,
           isBestseller: data.isBestseller,
         },
@@ -168,6 +171,7 @@ export async function POST(request: NextRequest) {
       description: `Added book "${book.title}" (ISBN: ${book.isbn}) with initial stock ${data.initialStock}.`,
     });
 
+    invalidateCache(CACHE_TAGS.books, CACHE_TAGS.categories);
     return apiSuccess(book, 201);
   } catch (error) {
     return handleApiError(error);

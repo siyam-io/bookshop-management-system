@@ -1,10 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, Package, Library, Bookmark } from "lucide-react";
 import { StoreShell } from "@/components/features/store-shell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { buildMetadata } from "@/lib/seo";
+import { buildBreadcrumbSchema } from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Bookshop Services",
+  description:
+    "Special edition import sourcing, institutional library curation, archival gift wrapping, and reading room access in Dhaka.",
+  path: "/services",
+});
 
 const SERVICES = [
   {
@@ -36,6 +47,12 @@ const SERVICES = [
 export default function ServicesPage() {
   return (
     <StoreShell>
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Services", path: "/services" },
+        ])}
+      />
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="max-w-2xl border-b border-[#E5DFD5] pb-8 dark:border-[#262A30]">
           <p className="font-mono text-xs uppercase tracking-widest text-[#8C3B2B] dark:text-[#C86B56]">

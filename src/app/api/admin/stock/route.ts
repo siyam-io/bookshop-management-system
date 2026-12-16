@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { stockBatchCreateSchema } from "@/validators/schemas";
 import { toNumber } from "@/lib/utils";
 import { logActivity } from "@/lib/activity";
+import { CACHE_TAGS, invalidateCache } from "@/lib/cache";
 
 export async function GET(request: NextRequest) {
   try {
@@ -85,6 +86,7 @@ export async function POST(request: NextRequest) {
       description: `Added batch ${batch.batchNumber} (+${batch.initialQty} units) for "${batch.book.title}".`,
     });
 
+    invalidateCache(CACHE_TAGS.books);
     return apiSuccess(batch, 201);
   } catch (error) {
     return handleApiError(error);

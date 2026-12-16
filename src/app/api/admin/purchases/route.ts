@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { purchaseCreateSchema } from "@/validators/schemas";
 import { generatePoNumber, toNumber } from "@/lib/utils";
 import { logActivity } from "@/lib/activity";
+import { CACHE_TAGS, invalidateCache } from "@/lib/cache";
 
 export async function GET() {
   try {
@@ -123,6 +124,7 @@ export async function POST(request: NextRequest) {
       description: `Recorded purchase order ${po.poNumber} from ${po.supplierName} (${data.items.length} line items, restocked automatically).`,
     });
 
+    invalidateCache(CACHE_TAGS.books);
     return apiSuccess(po, 201);
   } catch (error) {
     return handleApiError(error);

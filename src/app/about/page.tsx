@@ -1,12 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { StoreShell } from "@/components/features/store-shell";
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { buildMetadata } from "@/lib/seo";
+import { buildBreadcrumbSchema } from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = buildMetadata({
+  title: "About Folio & Spine",
+  description:
+    "Learn about Folio & Spine, an independent bookshop in Banani, Dhaka curating enduring literary fiction, history, essays, and design monographs.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
     <StoreShell>
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "About", path: "/about" },
+        ])}
+      />
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
         <p className="font-mono text-xs uppercase tracking-widest text-[#8C3B2B] dark:text-[#C86B56]">
           Our Story

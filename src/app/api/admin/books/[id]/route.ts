@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { bookUpdateSchema } from "@/validators/schemas";
 import { slugify, toNumber } from "@/lib/utils";
 import { logActivity } from "@/lib/activity";
+import { CACHE_TAGS, invalidateCache } from "@/lib/cache";
 
 export async function GET(
   _request: NextRequest,
@@ -67,6 +68,10 @@ export async function PATCH(
         ...(discountPrice !== undefined ? { discountPrice } : {}),
         ...(data.description !== undefined ? { description: data.description.trim() } : {}),
         ...(data.coverImage !== undefined ? { coverImage: data.coverImage?.trim() || null } : {}),
+        ...(data.metaTitle !== undefined ? { metaTitle: data.metaTitle?.trim() || null } : {}),
+        ...(data.metaDescription !== undefined
+          ? { metaDescription: data.metaDescription?.trim() || null }
+          : {}),
         ...(data.isFeatured !== undefined ? { isFeatured: data.isFeatured } : {}),
         ...(data.isBestseller !== undefined ? { isBestseller: data.isBestseller } : {}),
         ...(data.isArchived !== undefined ? { isArchived: data.isArchived } : {}),
@@ -81,6 +86,7 @@ export async function PATCH(
       description: `Updated book "${updated.title}".`,
     });
 
+    invalidateCache(CACHE_TAGS.books, CACHE_TAGS.categories);
     return apiSuccess(updated);
   } catch (error) {
     return handleApiError(error);
@@ -107,6 +113,7 @@ export async function DELETE(
       description: `Archived book "${updated.title}".`,
     });
 
+    invalidateCache(CACHE_TAGS.books, CACHE_TAGS.categories);
     return apiSuccess({ archived: true });
   } catch (error) {
     return handleApiError(error);

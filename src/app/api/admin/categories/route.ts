@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { categorySchema } from "@/validators/schemas";
 import { slugify } from "@/lib/utils";
 import { logActivity } from "@/lib/activity";
+import { CACHE_TAGS, invalidateCache } from "@/lib/cache";
 
 export async function GET() {
   try {
@@ -35,6 +36,8 @@ export async function POST(request: NextRequest) {
         name: data.name.trim(),
         slug,
         description: data.description?.trim() || null,
+        metaTitle: data.metaTitle?.trim() || null,
+        metaDescription: data.metaDescription?.trim() || null,
         parentId: data.parentId || null,
       },
     });
@@ -47,6 +50,7 @@ export async function POST(request: NextRequest) {
       description: `Created category "${category.name}".`,
     });
 
+    invalidateCache(CACHE_TAGS.categories);
     return apiSuccess(category, 201);
   } catch (error) {
     return handleApiError(error);
